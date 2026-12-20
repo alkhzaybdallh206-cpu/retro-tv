@@ -128,6 +128,17 @@ input[type=color]{width:100%;height:38px;padding:0;border:0;background:none}
 #back{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:7;padding:10px 16px;border-radius:12px;background:#000c;border:1px solid #444;font-size:15px}
 body.zoom #back{display:block}
 </style>
+<style>
+@keyframes rp{50%{box-shadow:0 0 30px var(--c),inset 0 0 10px #fff3}}
+#opt{top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);border-radius:30px;padding:12px 26px;background:linear-gradient(#1d1d27,#08080c);border:1px solid var(--c);box-shadow:0 0 16px var(--c),inset 0 0 8px #fff2;animation:rp 3s infinite;letter-spacing:.04em}
+#sheet{top:auto;bottom:0;left:50%;right:auto;width:min(100vw,440px);height:auto;max-height:68dvh;border:1px solid var(--c);border-bottom:0;border-radius:34px 34px 0 0;transform:translate(-50%,105%);padding-top:0;background:linear-gradient(#171721,#050508);box-shadow:0 -12px 60px #000,0 0 36px color-mix(in srgb,var(--c) 45%,transparent)}
+#sheet.open{transform:translate(-50%,0)}
+#sheet::before{content:"";display:block;flex:none;width:56px;height:5px;margin:9px auto 2px;border-radius:5px;background:var(--c);box-shadow:0 0 12px var(--c)}
+#mini{display:none;position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;max-width:94vw;gap:10px;padding:11px 16px;background:#000c;border:1px solid #444;border-radius:30px;overflow-x:auto;backdrop-filter:blur(8px);scrollbar-width:none}
+body.zoom #mini{display:flex}
+#mini button{flex:none;width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #fff3;background:var(--d);box-shadow:0 0 8px var(--d);transition:transform .2s}
+#mini button.on{border-color:#fff;transform:scale(1.3)}
+</style>
 </head>
 <body data-rain="0">
 <div id="gate" role="button" tabindex="0" aria-label="ادخل إلى الغرفة"><div class="g"><div class="ga"><i class="ring"></i><i class="ring r2"></i><div class="dot"></div></div><h1 data-t="RETRO TV">RETRO TV</h1><p>المس الشاشة للدخول</p></div></div>
@@ -154,9 +165,10 @@ body.zoom #back{display:block}
   <button class="hot" id="h2" data-a="panel" aria-label="خيارات"></button>
   <button class="hot" id="h3" data-a="chp" aria-label="القناة التالية"></button>
 </div>
+<div id="mini" aria-label="ألوان سريعة"></div>
 <div id="toast" role="status"></div>
 <button id="back" data-a="cin">⤺ رجوع للغرفة</button>
-<button id="opt" data-a="panel">☰ خيارات</button>
+<button id="opt" data-a="panel">🎛 الريموت</button>
 <section id="sheet" aria-label="الخيارات">
   <div class="qh">
     <button data-a="panel" aria-label="إغلاق"><b>✕</b><small>إغلاق</small></button>
@@ -195,7 +207,7 @@ matrix:{n:'ماتريكس',c:'#2bff5a',w:'#010a03',fx:{glow:.9,scan:.6,sat:.8}}}
 const FX=[['crt','تأثير CRT',0,1,.01,1],['vhs','تأثير VHS',0,1,.01,1],['scan','خطوط المسح',0,1,.01,1],['glow','توهج الشاشة',0,1,.01,1],['grain','حبيبات الفيلم',0,1,.01,1],['noise','تشويش ثابت',0,1,.01,1],['rgb','تشويه RGB',0,.6,.01,1],['vig','تظليل الحواف',0,1,.01,1],['bright','السطوع',.5,1.5,.01,0],['contrast','التباين',.5,1.5,.01,0],['sat','التشبع',0,2,.01,0],['blur','ضبابية الغرفة (البيئة فقط)',0,6,.1,0]];
 const SND=[['static','تشويش التلفزيون'],['rain','المطر'],['wind','الرياح'],['night','هدوء الليل'],['sfx','صوت التشغيل والإطفاء']];
 const DEF={mood:'black',fx:{crt:{on:1,v:.5},vhs:{on:1,v:.25},scan:{on:1,v:.4},glow:{on:1,v:.6},grain:{on:1,v:.3},noise:{on:0,v:.2},rgb:{on:1,v:.15},vig:{on:1,v:.5},bright:{v:1},contrast:{v:1},sat:{v:1},blur:{v:0}},
-snd:{vol:.7,env:.7,static:{on:1,v:.4},rain:{on:0,v:.5},wind:{on:0,v:.3},night:{on:1,v:.4},sfx:{on:1,v:.5}},
+snd:{vol:.7,env:.7,static:{on:1,v:.4},rain:{on:0,v:.5},wind:{on:0,v:.3},night:{on:1,v:.4},sfx:{on:1,v:.5},fire:{on:0,v:.5},cafe:{on:0,v:.5},forest:{on:0,v:.5},sea:{on:0,v:.5},lib:{on:0,v:.5},space:{on:0,v:.5}},
 tv:{clock:1,autonext:1},custom:null,tint:.3,fav:[],lists:['المفضلة'],cur:'المفضلة',last:null};
 const merge=(a,b)=>{for(const k in b)b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])&&a[k]?merge(a[k],b[k]):a[k]=b[k];return a};
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage[KEY]))}catch(e){S=structuredClone(DEF)}
@@ -210,7 +222,7 @@ function apply(){const r=document.documentElement.style,m=MOODS[S.mood];
  document.body.dataset.rain=m.rain?1:0;document.body.dataset.m=S.mood;document.body.classList.toggle('noclock',!S.tv.clock);
  if(P&&ready&&P.setVolume)P.setVolume(S.snd.vol*100);audioUpdate()}
 function setMood(k){S.mood=k;S.custom=null;const m=MOODS[k];for(const f in DEF.fx)S.fx[f].v=DEF.fx[f].v;for(const f in m.fx)S.fx[f].v=m.fx[f];
- S.snd.rain.on=m.rain?1:0;S.snd.wind.on=m.wind?1:0;S.snd.night.on=m.night?1:0;save();apply();burst();toast('الأجواء: '+m.n)}
+ S.snd.rain.on=m.rain?1:0;S.snd.wind.on=m.wind?1:0;S.snd.night.on=m.night?1:0;save();apply();burst();toast('الأجواء: '+m.n);window.miniUi&&miniUi()}
 function burst(){const s=$('#screen');s.classList.add('tune');setTimeout(()=>s.classList.remove('tune'),650)}
 const cv=$('#noise'),cx=cv.getContext('2d'),im=cx.createImageData(96,72);
 setInterval(()=>{if(!tvOn)return;const d=im.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=Math.random()*255;d[i+3]=255}cx.putImageData(im,0,0)},80);
@@ -224,12 +236,11 @@ function audio(){if(AC){if(AC.state=='suspended')AC.resume();return}
  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const ch=(t,f,q)=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;const fl=AC.createBiquadFilter();fl.type=t;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(env);s.start();return{g,fl}};
  CH.static=ch('bandpass',3500,.4);CH.rain=ch('highpass',1800,.5);CH.wind=ch('lowpass',380,2);CH.night=ch('lowpass',140,.7);
- const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.12;lg.gain.value=220;lfo.connect(lg);lg.connect(CH.wind.fl.frequency);lfo.start();
- audioUpdate()}
+ const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.12;lg.gain.value=220;lfo.connect(lg);lg.connect(CH.wind.fl.frequency);lfo.start();rooms();audioUpdate()}
 function audioUpdate(){if(!AC)return;const s=S.snd,t=AC.currentTime,set=(k,v)=>CH[k].g.gain.setTargetAtTime(v,t,.15);
  env.gain.setTargetAtTime(s.env,t,.1);
  set('static',s.static.on&&tvOn&&!playing?s.static.v*.25:0);set('rain',s.rain.on?s.rain.v*.18:0);
- set('wind',s.wind.on?s.wind.v*.5:0);set('night',s.night.on?s.night.v*.35:0)}
+ set('wind',s.wind.on?s.wind.v*.5:0);set('night',s.night.on?s.night.v*.35:0);for(const k in RG){const x=s[k];RG[k].gain.setTargetAtTime(x&&x.on?x.v*(k=='fire'?.7:.5):0,t,.15)}}
 function sfx(up){if(!AC||!S.snd.sfx.on)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,v=S.snd.sfx.v*.3;
  o.type='sine';o.frequency.setValueAtTime(up?60:3500,t);o.frequency.exponentialRampToValueAtTime(up?9000:40,t+(up?.5:.35));
  g.gain.setValueAtTime(v*.4,t);g.gain.exponentialRampToValueAtTime(.001,t+(up?.7:.4));o.connect(g);g.connect(AC.destination);o.start();o.stop(t+.8)}
@@ -311,6 +322,12 @@ fx(p){FX.forEach(([k,l,mn,mx,st,t])=>p.append(slider(l,()=>S.fx[k].v,v=>S.fx[k].
 snd(p){p.append(slider('صوت الفيديو',()=>S.snd.vol,v=>S.snd.vol=v,0,1,.01),slider('مستوى البيئة',()=>S.snd.env,v=>S.snd.env=v,0,1,.01));
  SND.forEach(([k,l])=>p.append(slider(l,()=>S.snd[k].v,v=>S.snd[k].v=v,0,1,.01,0,{get:()=>S.snd[k].on,set:v=>S.snd[k].on=v})));
  p.append($e('p','note','أصوات البيئة مولَّدة داخل المتصفح ولا تحتاج ملفات. تبدأ بعد أول لمسة، وهذا شرط من المتصفحات.'));TABS.tv(p)},
+rooms(p){const R=[['rain','🌧 غرفة المطر'],['fire','🔥 غرفة المدفأة'],['cafe','☕ المقهى'],['forest','🌲 الغابة'],['sea','🌊 البحر'],['lib','📚 المكتبة القديمة'],['space','🚀 الفضاء']];
+ const mix=on=>{audio();R.forEach(([k])=>S.snd[k].on=on.includes(k)?1:0);save();apply();tabs()};
+ const row=$e('div','btns');row.append(btn('🌧🔥 ليلة ممطرة',()=>mix(['rain','fire'])),btn('☕ مقهى هادئ',()=>mix(['cafe','rain'])),btn('🌲🌊 طبيعة',()=>mix(['forest','sea'])),btn('🚀 فضاء',()=>mix(['space'])),btn('🔇 إيقاف الكل',()=>mix([])));
+ p.append(row,...R.map(([k,l])=>slider(l,()=>S.snd[k].v,v=>S.snd[k].v=v,0,1,.01,0,{get:()=>S.snd[k].on,set:v=>{audio();S.snd[k].on=v}})));
+ const sl=$e('div','btns');[15,30,60].forEach(m=>sl.append(btn('😴 '+m+' د',()=>sleepT(m))));sl.append(btn('إلغاء المؤقت',()=>sleepT(0)));
+ p.append($e('p','note','مؤقت النوم يطفئ التلفزيون تلقائياً:'),sl,$e('p','note','هذي الأصوات مستقلة تماماً عن صوت الفيديو.'))},
 fav(p){const s=$e('select');S.lists.forEach(l=>{const o=$e('option',0,l);o.value=l;s.append(o)});s.value=S.cur;s.onchange=()=>{S.cur=s.value;save();TABS.fav(redo())};
  const n=$e('input');n.type='text';n.placeholder='اسم قائمة جديدة';n.style.direction='rtl';
  const r=$e('div','btns');r.append(btn('＋ إنشاء قائمة',()=>{const v=n.value.trim();if(!v)return toast('اكتب اسم القائمة');if(S.lists.includes(v))return toast('القائمة موجودة');S.lists.push(v);S.cur=v;save();TABS.fav(redo())}),
@@ -319,7 +336,7 @@ fav(p){const s=$e('select');S.lists.forEach(l=>{const o=$e('option',0,l);o.value
  a.forEach(f=>{const d=$e('div','item'),t=$e('span',0,f.title);t.onclick=()=>play(f.id);d.append(t,btn('✕',()=>{S.fav.splice(S.fav.indexOf(f),1);save();TABS.fav(redo())}));d.lastChild.setAttribute('aria-label','حذف');p.append(d)})},
 tv(p){[['clock','إظهار الساعة والتاريخ'],['autonext','تشغيل التالي تلقائياً']].forEach(([k,l])=>{const w=$e('label','row t');const c=$e('input');c.type='checkbox';c.checked=!!S.tv[k];c.onchange=()=>{S.tv[k]=c.checked?1:0;save();apply()};w.append(c,$e('span',0,l));p.append(w)});
  p.append(btn('إعادة الإعدادات الافتراضية',()=>{if(!confirm('إعادة ضبط كل الإعدادات؟ ستبقى المفضلة.'))return;const f=S.fav,l=S.lists,c=S.cur,la=S.last;S=structuredClone(DEF);S.fav=f;S.lists=l;S.cur=c;S.last=la;save();apply();tabs();toast('تمت إعادة الضبط')},'btn'))}};
-const NAMES={play:'تشغيل',mood:'الألوان والأجواء',fx:'الصورة',snd:'الصوت والإعدادات',fav:'المفضلة'};let tab='play';
+const NAMES={play:'تشغيل',mood:'الألوان والأجواء',fx:'الصورة',rooms:'🎧 غرف الصوت',snd:'الصوت والإعدادات',fav:'المفضلة'};let tab='play';
 let BODY=null,OPEN=false;
 const redo=()=>{const p=$('#pane');p.replaceChildren();BODY=null;for(const k in NAMES){p.append(btn(NAMES[k],()=>{tab=tab==k?null:k;tabs()},'acc'+(k==tab?' on':'')));if(k==tab){BODY=$e('div','accb');p.append(BODY)}}return BODY};
 function tabs(){const b=redo();if(b)TABS[tab](b)}
@@ -335,18 +352,19 @@ if(location.protocol=='file:')console.info('بعض ميزات YouTube تحتاج
 
 /* بوابة الدخول وتوهج اللمس */
 (()=>{const g=$('#gate'),gl=$('#cglow');let busy=0;
- const enter=()=>{if(busy)return;busy=1;audio();g.classList.add('out');setTimeout(()=>{g.remove();if(!tvOn)power();if(!/^https?:/.test(location.protocol))setTimeout(()=>toast('تنبيه: الموقع مفتوح من ملف، وYouTube لا يعمل إلا من رابط https'),1500);0},650)};
+ const enter=()=>{if(busy)return;busy=1;audio();g.classList.add('out');CZ=1;layout();setTimeout(()=>{g.remove();if(!tvOn)power();if(!/^https?:/.test(location.protocol))setTimeout(()=>toast('تنبيه: الموقع مفتوح من ملف، وYouTube لا يعمل إلا من رابط https'),1500);0},650)};
  g.onclick=enter;g.onkeydown=e=>(e.key=='Enter'||e.key==' ')&&enter();
  addEventListener('pointermove',e=>{if(e.pointerType=='touch')return;gl.classList.add('on');gl.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
  addEventListener('pointerleave',()=>gl.classList.remove('on'))})();
 
 /* تخطيط الصورة والتقريب نحو الشاشة */
 let ZM=false;
-function layout(){const r=$('#room'),vw=innerWidth,vh=innerHeight,W=Math.min(vw,vh*1.05),H=W*1038/584;let s=1;
- if(ZM){const sw=W*168/584,sh=W*119/584;s=Math.min(vw*.94/sw,vh*.4/sh,7,1500/H)}
- const w=W*s,h=H*s,L=ZM?vw/2-w*281/584:(vw-W)/2,T=ZM?vh*(OPEN?.74:.22)-h*336.5/1038:(H>vh?Math.max(vh-H,Math.min(0,vh/2-H*.47)):(vh-H)/2);
- Object.assign(r.style,{width:w+'px',height:h+'px',left:L+'px',top:T+'px'})}
-function cinema(){ZM=!ZM;document.body.classList.toggle('zoom',ZM);if(ZM)panel(false);else setTimeout(()=>{if(!ZM)panel(true)},900);layout();document.querySelector('[data-a=cin]').classList.toggle('on',ZM)}
+let CZ=.8,ZK=1;
+function layout(){const r=$('#room'),vw=innerWidth,vh=innerHeight,W=Math.min(vw,vh*1.05),H=W*1038/584;let s=1,L,T;
+ if(ZM){const sw=W*168/584,sh=W*119/584;s=Math.min(vw*.94/sw,vh*.4/sh,7,1500/H)*ZK;const w=W*s,h=H*s;L=vw/2-w*281/584;T=vh*.36-h*336.5/1038;Object.assign(r.style,{width:w+'px',height:h+'px',left:L+'px',top:T+'px'});return}
+ const L0=vw/2-W*281/584,T0=H>vh?Math.max(vh-H,Math.min(0,vh/2-H*.47)):(vh-H)/2;
+ Object.assign(r.style,{width:W*CZ+'px',height:H*CZ+'px',left:vw/2-(vw/2-L0)*CZ+'px',top:vh/2-(vh/2-T0)*CZ+'px'})}
+function cinema(){ZM=!ZM;ZK=1;document.body.classList.toggle('zoom',ZM);if(ZM)panel(false);layout();document.querySelector('[data-a=cin]').classList.toggle('on',ZM)}
 addEventListener('resize',layout);layout();
 $('#screen').addEventListener('click',e=>{if(!tvOn)return;if(!ZM)return cinema();if(!e.target.closest('.ui')&&curVid&&$('#nosig').classList.contains('hide')&&!$('#txt').classList.contains('on'))pp()});
 function showText(t){needOn();audio();if(P&&ready)try{P.pauseVideo()}catch(e){}$('#nosig').classList.add('hide');const x=$('#txt');x.textContent=t;x.classList.add('on');burst()}
@@ -355,6 +373,36 @@ const tin=$('#tvin'),tgo=()=>play(tin.value);$('#tvgo').onclick=tgo;tin.onkeydow
 
 
 nzUi();
+
+/* ---------- غرف الصوت ---------- */
+let RG={};
+function rooms(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const rg=k=>{const g=AC.createGain();g.gain.value=0;g.connect(env);return RG[k]=g},
+ ns=(t,f,q,o,v)=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;const fl=AC.createBiquadFilter();fl.type=t;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(o);s.start(0,Math.random());return g},
+ lfo=(f,a,p)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=a;o.connect(g);g.connect(p);o.start()},
+ live=k=>RG[k].gain.value>.002,
+ burst=(k,t,f,dur,v)=>{const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type=t;fl.frequency.value=f;const g=AC.createGain(),n=AC.currentTime;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);s.connect(fl);fl.connect(g);g.connect(RG[k]);s.start(n,Math.random());s.stop(n+dur)},
+ tone=(k,f0,f1,dur,v)=>{const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+dur);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+dur*.2);g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(g);g.connect(RG[k]);o.start(n);o.stop(n+dur)};
+ let g=rg('sea'),m=ns('lowpass',650,.4,g,.5);lfo(.09,.45,m.gain);ns('highpass',2500,.3,g,.05);
+ g=rg('fire');ns('lowpass',220,.6,g,.6);setInterval(()=>{if(live('fire')&&Math.random()<.5)burst('fire','highpass',1200+Math.random()*2500,.03+Math.random()*.05,.1+Math.random()*.5)},110);
+ g=rg('cafe');m=ns('bandpass',550,.7,g,.6);ns('bandpass',1300,1.3,g,.35);lfo(.27,.25,m.gain);setInterval(()=>{if(live('cafe')&&Math.random()<.25)tone('cafe',2600+Math.random()*900,2400,.35,.12)},1300);
+ g=rg('forest');ns('lowpass',480,1,g,.3);setInterval(()=>{if(live('forest')&&Math.random()<.55){const f=2200+Math.random()*1800;tone('forest',f,f*1.5,.12,.18);setTimeout(()=>live('forest')&&tone('forest',f*1.4,f*.9,.14,.15),170)}},1100);
+ g=rg('lib');ns('lowpass',160,1,g,.5);setInterval(()=>{if(live('lib')&&Math.random()<.35)burst('lib','highpass',3500,.28,.25)},3500);
+ g=rg('space');[55,55.6,82.4].forEach(f=>{const o=AC.createOscillator(),x=AC.createGain();o.frequency.value=f;x.gain.value=.12;o.connect(x);x.connect(g);o.start()});ns('lowpass',90,1,g,.4)}
+let slT;function sleepT(m){clearTimeout(slT);if(!m)return toast('تم إلغاء المؤقت');slT=setTimeout(()=>{if(tvOn)power();toast('تصبح على خير 🌙')},m*60000);toast('سيُطفأ التلفزيون بعد '+m+' دقيقة')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state=='suspended')AC.resume()});
+/* ---------- لوحة الألوان السريعة أثناء التقريب ---------- */
+const mini=$('#mini');
+function miniUi(){mini.replaceChildren(...Object.keys(MOODS).map(k=>{const b=$e('button',k==S.mood&&!S.custom?'on':'');b.style.setProperty('--d',MOODS[k].c);b.title=MOODS[k].n;b.onclick=e=>{e.stopPropagation();setMood(k);miniUi()};return b}))}
+miniUi();
+/* ---------- الكاميرا: أمام وخلف فقط ---------- */
+let wt;
+addEventListener('wheel',e=>{if($('#gate')||e.target.closest('#sheet,#mini'))return;
+ if(!ZM){if(e.deltaY<-30&&!OPEN)cinema();return}
+ if(ZK<=.56&&e.deltaY>0){cinema();return}
+ ZK=Math.min(1.6,Math.max(.55,ZK-e.deltaY*.0012));const r=$('#room');r.style.transitionDuration='.25s';layout();clearTimeout(wt);wt=setTimeout(()=>r.style.transitionDuration='',400)},{passive:true});
+addEventListener('keydown',e=>{if($('#gate')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key=='ArrowUp'&&!ZM){e.preventDefault();cinema()}else if((e.key=='ArrowDown'||e.key=='Escape')&&ZM){e.preventDefault();cinema()}});
 </script>
 </body>
 </html>
