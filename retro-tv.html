@@ -387,7 +387,7 @@ if(location.protocol=='file:')console.info('بعض ميزات YouTube تحتاج
 let ZM=false;
 let CZ=.8,ZK=1;
 function layout(){const r=$('#room'),vw=innerWidth,vh=innerHeight,W=Math.min(vw,vh*1.05),H=W*740/584;let s=1,L,T;
- if(ZM){const sw=W*168/584,sh=W*119/584;s=Math.min(vw*.94/sw,vh*.4/sh,7,1500/H)*ZK;const w=W*s,h=H*s;L=vw/2-w*281/584;T=vh*.36-h*186.5/740;Object.assign(r.style,{width:w+'px',height:h+'px',left:L+'px',top:T+'px'});return}
+ if(ZM){const sw=W*168/584,sh=W*119/584;s=Math.min(vw*.645/sw,vh*.4/sh,7,1500/H)*ZK;const w=W*s,h=H*s;L=vw/2-w*281/584;T=vh*.29-h*186.5/740;Object.assign(r.style,{width:w+'px',height:h+'px',left:L+'px',top:T+'px'});return}
  const L0=vw/2-W*281/584,T0=H>vh?Math.max(vh-H,Math.min(0,vh/2-H*.47)):(vh-H)/2;
  Object.assign(r.style,{width:W*CZ+'px',height:H*CZ+'px',left:vw/2-(vw/2-L0)*CZ+'px',top:vh/2-(vh/2-T0)*CZ+'px'})}
 function cinema(){ZM=!ZM;ZK=1;document.body.classList.toggle('zoom',ZM);if(ZM)panel(false);layout();document.querySelector('[data-a=cin]').classList.toggle('on',ZM)}
